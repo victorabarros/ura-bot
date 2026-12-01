@@ -87,6 +87,30 @@ humor, market tone) must survive any rewording.
 - It must already obey the voice rules (no hashtags, no links) so it can go straight
   into a social post.
 
+## Image generation
+
+News and holiday posts can attach a JPG from **`google/nano-banana-2`**
+([model API](https://replicate.com/google/nano-banana-2)). Quote roundups do not.
+
+The published input schema accepts `prompt`, `image_input`, `aspect_ratio`,
+`resolution` (default `1K`), `google_search`, `image_search`, and
+`output_format`. It does not accept `temperature`, `system_prompt`, or
+`negative_prompt`. `generateImage` therefore sends only:
+
+- `prompt` — built by the caller (news or holiday controller)
+- `aspect_ratio: "16:9"`
+- `output_format: "jpg"`
+
+`resolution` is omitted so the model stays on `1K`. `BASE_PERSONA` is for text
+commentary only and is not an image input.
+
+News prompts rotate a bright style and a saturated palette (see
+[DOMAIN.md](../DOMAIN.md#message-format--news-post)). They ask for daylight, a
+thumbnail-readable subject, and a bright picture even when the story is
+negative. The no-text rule and the ban on dark looks are sentences inside
+`prompt`. Holiday prompts stay a separate festive line and do not use that
+rotation.
+
 ## Requirements for the rewrite
 
 - Keep the persona in **one place** so the voice is easy to audit and adjust.

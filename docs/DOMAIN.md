@@ -128,6 +128,18 @@ Uranium watch: <plain headline, max ~80 chars>
 - The LLM takeaway is also collapsed and truncated to ~100 chars with `...`.
 - The article is selected randomly from recent news for a randomly selected ticker
   in the stocks list.
+- A hero image is attached when generation succeeds. The model is
+  `google/nano-banana-2` at 16:9 JPG and the provider default resolution (1K).
+- Each post picks one style and one palette at random. Styles are bright and
+  high-key: flat vector, bright 3D isometric, sunlit photoreal, and a
+  light-background retro poster. Palettes are saturated daylight combinations
+  plus a lime-green accent.
+- The metaphor stays specific to the story and optimistic. Negative news still
+  gets a bright, stylish image. The prompt forbids text, letters, numbers,
+  charts, graphs, logos, and watermarks, and it names dark or moody looks in
+  the prompt itself (the image model has no separate negative-prompt input).
+- Holiday images use a separate festive prompt and are not part of this
+  rotation. Quote roundups have no image.
 
 ---
 

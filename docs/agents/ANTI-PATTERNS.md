@@ -39,6 +39,14 @@ via query parameter.
 `NostrService.postMessage` always resolves with `{ id: "TODO" }`. Nostr events
 have real deterministic IDs; extract and return the actual event ID.
 
+### Text-model knobs on the image model
+`google/nano-banana-2` accepts `prompt`, `image_input`, `aspect_ratio`,
+`resolution`, `google_search`, `image_search`, and `output_format`. It does
+not accept `temperature`, `system_prompt`, or `negative_prompt`. Do not send
+the Llama persona or sampling knobs from `generateImage`. Put brightness and
+the no-text rule in the prompt string. Leave `resolution` at the model default
+(`1K`) unless a cost change is explicit.
+
 ### `onRefreshToken` type mismatch
 `XSocialServiceProps.onRefreshToken` is declared as `(token: string) => Promise<void>`
 but the implementation calls it with `{ accessToken, refreshToken }`. Fix the

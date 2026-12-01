@@ -72,6 +72,10 @@ describe("postUraStock", () => {
       await postUraStock(req, res)
 
       expect(mockGenerateComment).not.toHaveBeenCalled()
+      const year = new Date().getFullYear()
+      expect(mockGenerateImage).toHaveBeenCalledWith(
+        `Festive Independence Day ${year} celebration, nuclear energy and uranium market theme, dynamic digital art, vivid colors, high quality`,
+      )
       const [, , imageUrlArg] = mockFanoutAll.mock.calls[0]
       expect(imageUrlArg).toBe("https://replicate.delivery/holiday.jpg")
       expect(status).toHaveBeenCalledWith(200)

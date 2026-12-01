@@ -15,13 +15,19 @@ import { SOCIAL_TARGETS } from "./targets"
 
 const MARKET_TZ = "America/New_York"
 
-/** Rotated per post so the feed doesn't converge on one look. */
-const IMAGE_STYLES = [
-  "retro-futurist propaganda poster, bold flat shapes, screen-print texture, high contrast",
-  "surreal photorealistic render, extreme macro perspective, shallow depth of field",
-  "moody cinematic concept art, anamorphic lens flare, volumetric haze, monumental scale",
-  "award-winning documentary photograph, golden-hour light, telephoto compression",
-  "dark sci-fi matte painting, vast landscape, a tiny lone human silhouette for scale",
+/** Bright looks, rotated per post so the feed doesn't converge on one style. */
+export const IMAGE_STYLES = [
+  "bold flat vector illustration, clean mid-century poster shapes, hard-edged color blocks, high contrast on a light background, no texture muddiness",
+  "bright 3D isometric illustration, glossy materials, soft studio lighting, playful precision, saturated teal and gold accents, white or sky-blue ground",
+  "sunlit photoreal editorial photograph, clear blue sky, warm golden daylight, crisp focus, cheerful high-key exposure",
+  "retro-futurist propaganda poster, bold flat shapes, saturated colors, high contrast on a light background",
+] as const
+
+/** Saturated daylight palettes, rotated independently of style. */
+export const IMAGE_PALETTES = [
+  "teal, electric blue, and warm gold on a pale sky",
+  "lime-green glow and coral on sunlit white stone",
+  "cobalt, amber, and cream in clear daylight",
 ] as const
 
 /** 7d then 30d — skip 1d (usually empty). At most one call per ticker per window. */
@@ -125,8 +131,9 @@ export const postUraNews = async (_req: Request, res: Response): Promise<void> =
     let imageUrl: string | undefined
     try {
       const style = IMAGE_STYLES[Math.floor(Math.random() * IMAGE_STYLES.length)]
+      const palette = IMAGE_PALETTES[Math.floor(Math.random() * IMAGE_PALETTES.length)]
       imageUrl = await generateImage(
-        `Scroll-stopping editorial hero image for a uranium market news story. Headline: "${news.headline}". Context: ${news.summary}. Company or ticker: ${news.related}. Invent ONE bold visual metaphor that captures what this specific story means — its tension, stakes, or irony — rather than illustrating the industry literally. Composition: a single dominant focal subject, unusual or extreme camera angle, strong silhouette that reads instantly even as a small phone thumbnail. Style: ${style}. Color: one electric accent (radioactive green, uranium-glass teal, or warning orange) against an otherwise restrained palette. Strictly avoid cliches: no miners with headlamps, no glowing crystal caves, no cooling towers, no generic mine tunnels. Absolutely no text, letters, numbers, charts, graphs, logos, or watermarks anywhere in the image.`
+        `Bright, colorful editorial hero image for a uranium market news story. Headline: "${news.headline}". Context: ${news.summary}. Company or ticker: ${news.related}. Invent ONE bold, optimistic visual metaphor for what this story means — opportunity, scale, or change — not a literal mine or reactor. Even for negative news, keep the image bright and stylish rather than gloomy. Composition: a single dominant focal subject, clear and readable as a small phone thumbnail, with open negative space and no heavy vignetting. Style: ${style}. Lighting: bright natural daylight or a luminous sky; the scene should feel airy and well-lit, not moody or nocturnal. Palette: vibrant and high-key — ${palette}, plus a lime-green energy accent where it fits; most of the frame should be light; use saturated color, not darkness, for contrast. Strictly avoid cliches: no miners with headlamps, no glowing crystal caves, no cooling towers, no generic mine tunnels. Absolutely no text, letters, numbers, charts, graphs, logos, or watermarks anywhere in the image. Negative prompt: dark, gloomy, moody, cinematic night, underexposed, low-key, pitch black background, heavy shadows, volumetric haze, smog, rain, horror, grim, monochrome, muted, desaturated, rusty decay, crushed blacks.`
       )
     } catch (err) {
       console.warn("[news] Image generation failed, posting without image:", (err as Error).message)
