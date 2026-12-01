@@ -1,5 +1,11 @@
+import { readFileSync } from "fs"
+import { join } from "path"
 import { Request, Response } from "express"
 import { healthcheck } from "../../src/controllers/healthcheck"
+
+const appVersion = (
+  JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as { version: string }
+).version
 
 jest.mock("../../src/services/finnhub", () => ({
   checkFinnhubHealth: jest.fn(),
@@ -120,14 +126,13 @@ describe("healthcheck", () => {
     expect(body.dependencies.bitview).toMatchObject({ ok: false, error: "bitview down" })
   })
 
-  it("response always includes version", async () => {
+  it("returns the package.json version", async () => {
     resolveAll()
 
     const { res, json } = makeMockRes()
     await healthcheck(req, res)
 
     const body = json.mock.calls[0][0] as { version: string }
-    expect(typeof body.version).toBe("string")
-    expect(body.version.length).toBeGreaterThan(0)
+    expect(body.version).toBe(appVersion)
   })
 })

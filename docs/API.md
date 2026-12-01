@@ -55,6 +55,15 @@ file exists there, the response is also `404 Not Found`.
 
 Lightweight liveness probe. No authentication required.
 
+`version` is the `version` field from `package.json`, read once at process start.
+After a merge, Railway usually finishes deploying in a few minutes. Then:
+
+```bash
+curl https://api.uraniumstockbot.com/heartbeat
+```
+
+`version` should be the semver just merged to `main`.
+
 **Response `200 OK`**
 
 ```json
@@ -70,6 +79,8 @@ posting). No authentication required. Bitview is probed with the same daily
 series query the price post uses (`index=day1`). Bitview's own `/health`
 endpoint stays up when that query is rejected, so the probe uses the series
 query instead.
+
+`version` is the same `package.json` version as `GET /heartbeat`.
 
 **Response `200 OK`** — all dependencies reachable.
 

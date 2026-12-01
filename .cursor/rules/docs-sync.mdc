@@ -27,3 +27,4 @@ Before declaring a task complete, verify:
 - [ ] No platform client was added without an entry in `docs/CONFIGURATION.md`
 - [ ] Fan-out uses `Promise.allSettled`, not `Promise.all`
 - [ ] Every required env var throws at startup if missing
+- [ ] Bump the version in package.json (semver) in every PR

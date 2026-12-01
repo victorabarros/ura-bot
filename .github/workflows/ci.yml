@@ -1,4 +1,4 @@
-# PR validation runs the Docker test suite.
+# PR validation runs the Docker test suite and requires a version bump.
 name: CI
 
 on:
@@ -18,3 +18,18 @@ jobs:
 
       - name: Run tests
         run: make test
+
+  version:
+    name: Version bump
+    # Pushes to main compare the branch to itself, so this runs on pull requests only.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require a package.json version bump
+        run: bash .github/scripts/require-version-bump.sh "${{ github.event.pull_request.base.sha }}"

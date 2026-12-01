@@ -42,5 +42,6 @@ replicate → REPLICATE_API_TOKEN
 
 - New **secret** → env + `docs/CONFIGURATION.md` + `.env.example` key (no value).
 - New **non-secret** default → `src/config.ts` constant; do not add an env var.
+- App version is the `version` field in `package.json`. `src/config.ts` reads it at startup. Bump it in every PR.
 - Do not use `envOpt` for public defaults.
 - Do not use `.env` files for secrets in production — use the host's secret manager.

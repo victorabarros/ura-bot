@@ -133,6 +133,28 @@ Application code is `src/`. Operational files are `zarf/`:
 | `docs/agents/ANTI-PATTERNS.md` | Known gaps and open decisions |
 | `docs/3rd-parties/` | Integration notes per external provider |
 
+## App version
+
+`package.json` `version` is the only app version. `src/config.ts` reads that field at startup (the file next to `src/` in development and next to `dist/` in the production image). `GET /heartbeat` and `GET /healthcheck` return it.
+
+Every pull request bumps that field, using `MAJOR.MINOR.PATCH`:
+
+| Change | Bump |
+|---|---|
+| Bug fix, prompt tweak, copy, or docs-only change | **patch** (`2.2.0` → `2.2.1`) |
+| User-visible feature or other non-breaking behavior | **minor** (`2.2.0` → `2.3.0`) |
+| Breaking HTTP API change | **major** (`2.2.0` → `3.0.0`) |
+
+CI rejects a pull request whose `package.json` version is not greater than the base branch.
+
+After the pull request merges, Railway usually finishes deploying in a few minutes. Confirm the new build without opening CI:
+
+```bash
+curl https://api.uraniumstockbot.com/heartbeat
+```
+
+`version` in the JSON should be the version just merged.
+
 ## Definition of Done
 
 Before declaring any task complete:
@@ -143,3 +165,4 @@ Before declaring any task complete:
 - [ ] Fan-out uses `Promise.allSettled`
 - [ ] Every required env var throws at startup if missing
 - [ ] No two clients for the same social platform
+- [ ] Bump the version in package.json (semver) in every PR

@@ -3,8 +3,9 @@
 **Secrets** come from environment variables. The service validates every required
 secret at startup and throws immediately if one is missing.
 
-**Non-secret defaults** (port, version, API base URLs, Replicate model slug) live in
-`src/config.ts` — not in env. See `.cursor/rules/environment-secrets-only.mdc`.
+**Non-secret defaults** (port, API base URLs, Replicate model slug) live in
+`src/config.ts`. The app version is the `version` field in `package.json`,
+which `src/config.ts` reads at startup. See `.cursor/rules/environment-secrets-only.mdc`.
 
 ---
 
@@ -14,10 +15,10 @@ secret at startup and throws immediately if one is missing.
 |---|---|---|
 | `API_KEY` | **Yes** | Static bearer token for inbound requests (see `docs/API.md`) |
 
-| Setting (in code) | Value | Description |
+| Setting | Where | Description |
 |---|---|---|
-| `SERVER_PORT` | `8082` | HTTP listen port (`src/config.ts`) |
-| `SERVER_VERSION` | `2.0.0` | Semver returned by `GET /heartbeat` |
+| Listen port | `8082` in `src/config.ts` | HTTP listen port |
+| App version | `package.json` `"version"` | Read at startup. Returned by `GET /heartbeat` and `GET /healthcheck`. Bump it in every pull request (see `AGENTS.md`). |
 
 ---
 

@@ -156,7 +156,19 @@ GitHub Actions does not call Make. It runs `zarf/site/scripts/`. Plan runs on pu
 |-------------------|-----------------------------------------------------------|
 |**POST** /urabot/stocks|post Uranium market **stocks price** in real time      |
 |**POST** /urabot/news  |post Uranium market **news** commented with AI analysis|
-|**GET**  /heartbeat    |heartbeat                                              |
+|**GET**  /heartbeat    |heartbeat; `version` is `package.json` `version`      |
+
+## Version
+
+`package.json` `version` is the app version. Every pull request bumps it (patch for fixes and prompt tweaks, minor for features, major for a breaking API). `GET /heartbeat` reports that value.
+
+After a merge, Railway usually finishes deploying in a few minutes. Confirm the new build:
+
+```sh
+curl https://api.uraniumstockbot.com/heartbeat
+```
+
+`version` in the response should match the version merged to `main`.
 
 ## Flow
 
