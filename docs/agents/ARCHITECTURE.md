@@ -85,7 +85,9 @@ Wraps Finnhub. Provides:
 ### LLM service
 
 Wraps Replicate. Provides:
-- `generateComment(prompt: string, persona: Persona)` — returns a short text
+- `generateComment(prompt: string)` — returns a short text in the bot voice
+- `generateImage(prompt: string)` — returns an image URL; the caller owns the
+  prompt. Image calls send only fields the image model accepts.
 
 ### Cache
 

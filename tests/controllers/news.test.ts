@@ -1,5 +1,5 @@
 import { Request, Response } from "express"
-import { postUraNews } from "../../src/controllers/news"
+import { postUraNews, IMAGE_STYLES, IMAGE_PALETTES } from "../../src/controllers/news"
 
 jest.mock("../../src/services/finnhub", () => ({
   searchNews: jest.fn(),
@@ -56,6 +56,51 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockFanout.mockResolvedValue([{ platform: "X", success: true, id: "tweet-1" }])
   mockBuildPostApiResponse.mockReturnValue({ created_at: new Date(), tweet_id: "tweet-1" })
+})
+
+const DARK_STYLE_TERMS = [
+  "moody",
+  "volumetric haze",
+  "dark sci-fi",
+  "lone human",
+  "silhouette",
+  "cinematic",
+  "nocturnal",
+  "underexposed",
+  "low-key",
+  "pitch black",
+  "gloomy",
+  "horror",
+  "grim",
+  "monochrome",
+  "desaturated",
+  "rusty",
+  "crushed black",
+  "smog",
+  "muted",
+]
+
+describe("news image styles and palettes", () => {
+  it("lists only bright styles", () => {
+    expect(IMAGE_STYLES).toHaveLength(4)
+    const joined = IMAGE_STYLES.join("\n").toLowerCase()
+    for (const term of DARK_STYLE_TERMS) {
+      expect(joined).not.toContain(term)
+    }
+    expect(joined).toContain("bold flat vector illustration")
+    expect(joined).toContain("bright 3d isometric illustration")
+    expect(joined).toContain("sunlit photoreal editorial photograph")
+    expect(joined).toContain("light background")
+    expect(joined).toContain("saturated colors")
+  })
+
+  it("lists saturated daylight palettes", () => {
+    expect([...IMAGE_PALETTES]).toEqual([
+      "teal, electric blue, and warm gold on a pale sky",
+      "lime-green glow and coral on sunlit white stone",
+      "cobalt, amber, and cream in clear daylight",
+    ])
+  })
 })
 
 describe("postUraNews", () => {
@@ -122,14 +167,34 @@ describe("postUraNews", () => {
   })
 
   it("always generates an image and passes it to fanout", async () => {
-    mockSearchNews.mockResolvedValue([makeNewsItem()])
+    const news = makeNewsItem()
+    mockSearchNews.mockResolvedValue([news])
     mockGenerateComment.mockResolvedValue("comment")
     mockGenerateImage.mockResolvedValue("https://replicate.delivery/news.jpg")
 
     const { res, status } = makeMockRes()
     await postUraNews(req, res)
 
-    expect(mockGenerateImage).toHaveBeenCalledWith(expect.stringContaining("Uranium Demand Rises"))
+    const prompt = mockGenerateImage.mock.calls[0][0]
+    expect(prompt).toContain(`Headline: "${news.headline}"`)
+    expect(prompt).toContain(`Context: ${news.summary}`)
+    expect(prompt).toContain(`Company or ticker: ${news.related}`)
+    expect(prompt).not.toContain("${")
+    expect(prompt).toContain("Bright, colorful editorial hero image")
+    expect(prompt).toContain("Even for negative news, keep the image bright and stylish rather than gloomy")
+    expect(prompt).toContain("Lighting: bright natural daylight or a luminous sky")
+    expect(prompt).toContain("open negative space and no heavy vignetting")
+    expect(prompt).toContain("Palette: vibrant and high-key — ")
+    expect(prompt).toContain("Absolutely no text, letters, numbers, charts, graphs, logos, or watermarks anywhere in the image.")
+    expect(prompt).toContain("Negative prompt: dark, gloomy, moody, cinematic night, underexposed, low-key, pitch black background, heavy shadows, volumetric haze, smog, rain, horror, grim, monochrome, muted, desaturated, rusty decay, crushed blacks.")
+    expect(prompt).not.toContain("restrained palette")
+    expect(prompt).not.toContain("strong silhouette")
+
+    const style = IMAGE_STYLES.find((entry) => prompt.includes(`Style: ${entry}.`))
+    const palette = IMAGE_PALETTES.find((entry) => prompt.includes(entry))
+    expect(style).toBeDefined()
+    expect(palette).toBeDefined()
+
     const [, , imageUrlArg] = mockFanout.mock.calls[0]
     expect(imageUrlArg).toBe("https://replicate.delivery/news.jpg")
     expect(status).toHaveBeenCalledWith(200)

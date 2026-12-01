@@ -119,16 +119,16 @@ export const generateMentionReply = async (text: string): Promise<string | null>
 }
 
 /**
- * Generates an image from the given prompt using the Nano Banana 2 model.
- * Returns the URL of the generated image.
- * Callers are responsible for building domain-specific prompts.
+ * Generates an image from the given prompt using Nano Banana 2.
+ * Sends prompt, 16:9, and jpg only; resolution stays at the model default (1K).
+ * Callers own the prompt. Text-model fields are not image inputs.
  *
  * @see https://replicate.com/google/nano-banana-2
  * @see docs/3rd-parties/replicate-ai.md
  */
 export const generateImage = async (prompt: string): Promise<string> => {
   const output = await replicate.run(IMAGE_MODEL as `${string}/${string}`, {
-    input: { prompt, aspect_ratio: "16:9", output_format: "jpg", temperature: .7, system_prompt: BASE_PERSONA, },
+    input: { prompt, aspect_ratio: "16:9", output_format: "jpg" },
   })
   const url = Array.isArray(output) ? String(output[0]) : String(output)
   if (!url) throw new Error("No image URL returned by image model")
