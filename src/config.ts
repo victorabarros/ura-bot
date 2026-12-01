@@ -1,13 +1,23 @@
+import { readFileSync } from "fs"
+import { join } from "path"
+
 const env = (name: string): string => {
   const value = process.env[name]
   if (!value) throw new Error(`Missing required environment variable: ${name}`)
   return value
 }
 
+// package.json sits next to src/ in dev and next to dist/ in the production image.
+const packageJsonPath = join(__dirname, "..", "package.json")
+const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as { version?: unknown }
+if (typeof packageJson.version !== "string" || packageJson.version.length === 0) {
+  throw new Error(`Missing "version" in ${packageJsonPath}`)
+}
+
 const config = {
   port: process.env.PORT || 8082,
   apiKey: env("API_KEY"),
-  version: process.env.VERSION || "2.1.0",
+  version: packageJson.version,
 
   finnhub: {
     apiKey: env("FINNHUB_API_KEY"),

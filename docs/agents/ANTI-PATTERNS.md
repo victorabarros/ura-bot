@@ -47,6 +47,13 @@ the Llama persona or sampling knobs from `generateImage`. Put brightness and
 the no-text rule in the prompt string. Leave `resolution` at the model default
 (`1K`) unless a cost change is explicit.
 
+### Split or hardcoded app version
+`package.json` said `2.0.0`, `src/config.ts` fell back to `2.1.0`, and
+`docs/CONFIGURATION.md` called the same value `SERVER_VERSION`. `GET /heartbeat`
+then could not prove which build was deployed. Read `version` from
+`package.json` only, and bump that field in every pull request. A `VERSION`
+environment variable would let heartbeat report a build that did not ship.
+
 ### `onRefreshToken` type mismatch
 `XSocialServiceProps.onRefreshToken` is declared as `(token: string) => Promise<void>`
 but the implementation calls it with `{ accessToken, refreshToken }`. Fix the

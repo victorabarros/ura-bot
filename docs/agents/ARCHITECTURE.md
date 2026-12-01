@@ -111,5 +111,9 @@ the normal posting loop.
 
 ## Configuration
 
-All secrets and settings come from environment variables validated at startup.
+Secrets come from environment variables and are validated at startup.
+The app version is the `version` field in `package.json`. `src/config.ts` reads
+it when the process starts, and `GET /heartbeat` returns it so a Railway deploy
+can be confirmed with `curl https://api.uraniumstockbot.com/heartbeat` a few
+minutes after merge. Every pull request bumps that field (see `AGENTS.md`).
 See `docs/CONFIGURATION.md`.

@@ -2,6 +2,12 @@
  * config.ts throws at module load time when env vars are missing.
  * Each test must use jest.resetModules() and re-require config to isolate load state.
  */
+import { readFileSync } from "fs"
+import { join } from "path"
+
+const appVersion = (
+  JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as { version: string }
+).version
 
 const REQUIRED_VARS = [
   "API_KEY",
@@ -32,6 +38,7 @@ function setAllVars() {
 }
 
 afterEach(() => {
+  delete process.env.VERSION
   // Restore all vars so other test files are not affected
   setAllVars()
   jest.resetModules()
@@ -48,6 +55,15 @@ describe("config", () => {
     expect(cfg.x.urabot.consumerKey).toBe("k-x-ck")
     expect(cfg.x.bitcoinmetrx.consumerKey).toBe("k-btc-ck")
     expect(cfg.replicate.apiKey).toBe("k-replicate")
+  })
+
+  it("reads version from package.json when VERSION is set", () => {
+    setAllVars()
+    process.env.VERSION = "9.9.9"
+    jest.resetModules()
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const cfg = require("../src/config").default
+    expect(cfg.version).toBe(appVersion)
   })
 
   it("uses PORT env var when set", () => {
