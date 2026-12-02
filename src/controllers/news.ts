@@ -30,6 +30,38 @@ export const IMAGE_PALETTES = [
   "cobalt, amber, and cream in clear daylight",
 ] as const
 
+/** One motif is the dominant focal subject of every news image. */
+export const URANIUM_MOTIFS = [
+  "a nuclear power plant with reactor dome and steam plumes at sunrise, seen from a sunlit green hillside",
+  "a stack of glowing lime-green uranium fuel pellets and a fuel rod bundle in the foreground",
+  "a heap of bright yellow uranium ore/yellowcake in a sunlit open-pit mine with a mining truck",
+  "a row of gleaming enrichment centrifuges in a bright clean white facility",
+  "a bold 3D block tile representing element 92 (uranium) with NO letters or text",
+  "a handheld Geiger counter with glowing green dial resting on uranium ore rock",
+  "a small modular reactor (SMR) module lifted by a crane at a sunny construction site",
+  "a bright glass reactor core with glowing blue Cherenkov-style water and lime-green fuel assemblies",
+] as const
+
+/**
+ * Builds the news hero-image prompt around one mandatory uranium motif.
+ * Style, palette, and motif are supplied by the caller and interpolated as-is.
+ */
+export const buildNewsImagePrompt = (
+  news: NewsItem,
+  style: (typeof IMAGE_STYLES)[number],
+  palette: (typeof IMAGE_PALETTES)[number],
+  motif: (typeof URANIUM_MOTIFS)[number],
+): string => {
+  const headline = news.headline
+  const summary = news.summary
+  const related = news.related
+  const mandatorySubject = `MANDATORY uranium/nuclear subject: the image MUST clearly show ${motif} as the dominant focal subject, so anyone seeing it instantly recognizes it as uranium or nuclear energy. You may add one small optimistic accent (e.g. a rising sun, upward-sweeping light) reflecting the story's mood (opportunity, scale, or change), but never replace the uranium/nuclear subject with an unrelated metaphor such as balloons, rockets, or landscapes. Even for negative news, keep the image bright and stylish rather than gloomy.`
+  const freshLook = "Keep it fresh and bright: no dark mine tunnels, no miners with headlamps in the dark, no glowing crystal caves, no ominous or post-apocalyptic nuclear imagery (no mushroom clouds, no hazmat gloom)."
+  const negativePrompt = "Negative prompt: dark, gloomy, moody, cinematic night, underexposed, low-key, pitch black background, heavy shadows, volumetric haze, smog, rain, horror, grim, monochrome, muted, desaturated, rusty decay, crushed blacks, balloons, generic landscapes, unrelated scenery, stock-photo travel scenes."
+
+  return `Bright, colorful editorial hero image for a uranium market news story. Headline: "${headline}". Context: ${summary}. Company or ticker: ${related}. ${mandatorySubject} Composition: a single dominant focal subject, clear and readable as a small phone thumbnail, with open negative space and no heavy vignetting. Style: ${style}. Lighting: bright natural daylight or a luminous sky; the scene should feel airy and well-lit, not moody or nocturnal. Palette: vibrant and high-key — ${palette}, plus a lime-green energy accent where it fits; most of the frame should be light; use saturated color, not darkness, for contrast. ${freshLook} Absolutely no text, letters, numbers, charts, graphs, logos, or watermarks anywhere in the image. ${negativePrompt}`
+}
+
 /** 7d then 30d — skip 1d (usually empty). At most one call per ticker per window. */
 const NEWS_LOOKBACK_DAYS = [7, 30] as const
 
@@ -132,9 +164,8 @@ export const postUraNews = async (_req: Request, res: Response): Promise<void> =
     try {
       const style = IMAGE_STYLES[Math.floor(Math.random() * IMAGE_STYLES.length)]
       const palette = IMAGE_PALETTES[Math.floor(Math.random() * IMAGE_PALETTES.length)]
-      imageUrl = await generateImage(
-        `Bright, colorful editorial hero image for a uranium market news story. Headline: "${news.headline}". Context: ${news.summary}. Company or ticker: ${news.related}. Invent ONE bold, optimistic visual metaphor for what this story means — opportunity, scale, or change — not a literal mine or reactor. Even for negative news, keep the image bright and stylish rather than gloomy. Composition: a single dominant focal subject, clear and readable as a small phone thumbnail, with open negative space and no heavy vignetting. Style: ${style}. Lighting: bright natural daylight or a luminous sky; the scene should feel airy and well-lit, not moody or nocturnal. Palette: vibrant and high-key — ${palette}, plus a lime-green energy accent where it fits; most of the frame should be light; use saturated color, not darkness, for contrast. Strictly avoid cliches: no miners with headlamps, no glowing crystal caves, no cooling towers, no generic mine tunnels. Absolutely no text, letters, numbers, charts, graphs, logos, or watermarks anywhere in the image. Negative prompt: dark, gloomy, moody, cinematic night, underexposed, low-key, pitch black background, heavy shadows, volumetric haze, smog, rain, horror, grim, monochrome, muted, desaturated, rusty decay, crushed blacks.`
-      )
+      const motif = URANIUM_MOTIFS[Math.floor(Math.random() * URANIUM_MOTIFS.length)]
+      imageUrl = await generateImage(buildNewsImagePrompt(news, style, palette, motif))
     } catch (err) {
       console.warn("[news] Image generation failed, posting without image:", (err as Error).message)
     }
