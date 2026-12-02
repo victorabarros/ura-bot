@@ -1,5 +1,11 @@
 import { Request, Response } from "express"
-import { postUraNews, IMAGE_STYLES, IMAGE_PALETTES } from "../../src/controllers/news"
+import {
+  postUraNews,
+  IMAGE_STYLES,
+  IMAGE_PALETTES,
+  URANIUM_MOTIFS,
+  buildNewsImagePrompt,
+} from "../../src/controllers/news"
 
 jest.mock("../../src/services/finnhub", () => ({
   searchNews: jest.fn(),
@@ -80,6 +86,16 @@ const DARK_STYLE_TERMS = [
   "muted",
 ]
 
+const URANIUM_SUBJECT_KEYWORDS = [
+  "uranium",
+  "nuclear",
+  "reactor",
+  "fuel",
+  "centrifuge",
+  "Geiger",
+  "SMR",
+]
+
 describe("news image styles and palettes", () => {
   it("lists only bright styles", () => {
     expect(IMAGE_STYLES).toHaveLength(4)
@@ -100,6 +116,38 @@ describe("news image styles and palettes", () => {
       "lime-green glow and coral on sunlit white stone",
       "cobalt, amber, and cream in clear daylight",
     ])
+  })
+})
+
+describe("buildNewsImagePrompt", () => {
+  it("puts the chosen motif in the mandatory uranium subject clause", () => {
+    const news = makeNewsItem()
+    const style = IMAGE_STYLES[0]
+    const palette = IMAGE_PALETTES[1]
+    const motif = URANIUM_MOTIFS[0]
+    const prompt = buildNewsImagePrompt(news, style, palette, motif)
+
+    expect(prompt).toContain(motif)
+    expect(prompt).toContain("MANDATORY uranium/nuclear subject")
+    expect(prompt).toContain(`the image MUST clearly show ${motif} as the dominant focal subject`)
+    expect(prompt).toContain(`Headline: "${news.headline}"`)
+    expect(prompt).toContain(`Style: ${style}.`)
+    expect(prompt).toContain(palette)
+    expect(prompt).toContain("Lighting: bright natural daylight or a luminous sky")
+    expect(prompt).toContain("Absolutely no text, letters, numbers, charts, graphs, logos, or watermarks anywhere in the image.")
+    expect(prompt).toContain("Even for negative news, keep the image bright and stylish rather than gloomy.")
+    expect(prompt).toContain("Keep it fresh and bright: no dark mine tunnels, no miners with headlamps in the dark, no glowing crystal caves, no ominous or post-apocalyptic nuclear imagery (no mushroom clouds, no hazmat gloom).")
+    expect(prompt).toContain("balloons, generic landscapes, unrelated scenery, stock-photo travel scenes.")
+    expect(prompt).not.toContain("not a literal mine or reactor")
+    expect(prompt).not.toContain("cooling towers")
+  })
+
+  it("names a uranium or nuclear subject in every motif", () => {
+    expect(URANIUM_MOTIFS).toHaveLength(8)
+    for (const motif of URANIUM_MOTIFS) {
+      const namesSubject = URANIUM_SUBJECT_KEYWORDS.some((keyword) => motif.includes(keyword))
+      expect(namesSubject).toBe(true)
+    }
   })
 })
 
@@ -186,14 +234,19 @@ describe("postUraNews", () => {
     expect(prompt).toContain("open negative space and no heavy vignetting")
     expect(prompt).toContain("Palette: vibrant and high-key — ")
     expect(prompt).toContain("Absolutely no text, letters, numbers, charts, graphs, logos, or watermarks anywhere in the image.")
-    expect(prompt).toContain("Negative prompt: dark, gloomy, moody, cinematic night, underexposed, low-key, pitch black background, heavy shadows, volumetric haze, smog, rain, horror, grim, monochrome, muted, desaturated, rusty decay, crushed blacks.")
+    expect(prompt).toContain("Negative prompt: dark, gloomy, moody, cinematic night, underexposed, low-key, pitch black background, heavy shadows, volumetric haze, smog, rain, horror, grim, monochrome, muted, desaturated, rusty decay, crushed blacks, balloons, generic landscapes, unrelated scenery, stock-photo travel scenes.")
+    expect(prompt).toContain("MANDATORY uranium/nuclear subject")
+    expect(prompt).not.toContain("not a literal mine or reactor")
+    expect(prompt).not.toContain("cooling towers")
     expect(prompt).not.toContain("restrained palette")
     expect(prompt).not.toContain("strong silhouette")
 
     const style = IMAGE_STYLES.find((entry) => prompt.includes(`Style: ${entry}.`))
     const palette = IMAGE_PALETTES.find((entry) => prompt.includes(entry))
+    const motif = URANIUM_MOTIFS.find((entry) => prompt.includes(entry))
     expect(style).toBeDefined()
     expect(palette).toBeDefined()
+    expect(motif).toBeDefined()
 
     const [, , imageUrlArg] = mockFanout.mock.calls[0]
     expect(imageUrlArg).toBe("https://replicate.delivery/news.jpg")

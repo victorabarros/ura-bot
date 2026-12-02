@@ -104,12 +104,14 @@ The published input schema accepts `prompt`, `image_input`, `aspect_ratio`,
 `resolution` is omitted so the model stays on `1K`. `BASE_PERSONA` is for text
 commentary only and is not an image input.
 
-News prompts rotate a bright style and a saturated palette (see
-[DOMAIN.md](../DOMAIN.md#message-format--news-post)). They ask for daylight, a
-thumbnail-readable subject, and a bright picture even when the story is
-negative. The no-text rule and the ban on dark looks are sentences inside
-`prompt`. Holiday prompts stay a separate festive line and do not use that
-rotation.
+News prompts rotate a bright style, a saturated palette, and one uranium
+motif (see [DOMAIN.md](../DOMAIN.md#message-format--news-post)). The motif is
+a mandatory focal subject so the picture reads as uranium or nuclear energy.
+They ask for daylight, a thumbnail-readable subject, and a bright picture even
+when the story is negative. The no-text rule, the ban on dark looks, and the
+ban on unrelated scenery (balloons, generic landscapes, travel scenes) are
+sentences inside `prompt`. Holiday prompts stay a separate festive line and
+do not use that rotation.
 
 ## Requirements for the rewrite
 
