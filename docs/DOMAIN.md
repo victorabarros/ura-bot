@@ -130,24 +130,28 @@ Uranium watch: <plain headline, max ~80 chars>
   in the stocks list.
 - A hero image is attached when generation succeeds. The model is
   `google/nano-banana-2` at 16:9 JPG and the provider default resolution (1K).
-- Each post picks one style, one palette, and one uranium motif at random.
-  Styles are bright and high-key: flat vector, bright 3D isometric, sunlit
-  photoreal, and a light-background retro poster. Palettes are saturated
-  daylight combinations plus a lime-green accent. The motif is the dominant
-  focal subject and must be visibly uranium or nuclear energy: a power plant
-  with a reactor dome, fuel pellets and a fuel rod, yellowcake in an open pit,
-  enrichment centrifuges, an element-92 block with no lettering, a Geiger
-  counter on ore, an SMR module on a crane, or a glass reactor core with
-  Cherenkov-style water.
-- A small optimistic accent (a rising sun, upward light) may reflect the
-  story's mood. It must not replace the uranium subject with an unrelated
-  metaphor such as balloons, rockets, or landscapes. Negative news still gets
-  a bright, stylish image. The prompt forbids text, letters, numbers, charts,
-  graphs, logos, and watermarks, and it names dark, gloomy, and unrelated
-  scenery (balloons, generic landscapes, travel scenes) in the prompt itself
+- Before that call, a short Llama completion (`generateCompletion`, temperature
+  0.1, 16 tokens) classifies the headline and summary as one visual mood:
+  `dark` for bad news (supply disruption, accident, sanctions, outage, scandal,
+  price crash, or loss), `bright` for good news (reactor deal, construction,
+  price rally, investment, approval, or expansion), and `colorful` for neutral,
+  mixed, or unclear news. The reply must contain exactly one of those words.
+  A provider error or any other reply falls back to `colorful`, and the post
+  still gets an image. The broadcast persona is not used for this call.
+- The image prompt takes its lighting and palette from that mood. It does not
+  force every picture to be bright, and it does not forbid darkness. Artistic
+  medium (flat vector, 3D isometric, photoreal, retro poster) and one uranium
+  motif still rotate at random. Motifs name the subject only, so the same
+  subject can be lit to match the story: a power plant with a reactor dome,
+  fuel pellets and a fuel rod, yellowcake in an open pit, enrichment
+  centrifuges, an element-92 block with no lettering, a Geiger counter on ore,
+  an SMR module on a crane, or a glass reactor core with Cherenkov-style water.
+- The uranium or nuclear subject stays mandatory. It must not be replaced by
+  balloons, rockets, or landscapes. The prompt forbids text, letters, numbers,
+  charts, graphs, logos, watermarks, balloons, generic landscapes, travel
+  scenes, and mushroom clouds. Those exclusions are sentences in the prompt
   (the image model has no separate negative-prompt input). Cooling towers are
-  allowed when they belong to the plant motif. Dark mine tunnels, headlamp
-  miners, crystal caves, mushroom clouds, and hazmat gloom stay out.
+  allowed when they belong to the plant.
 - Holiday images use a separate festive prompt and are not part of this
   rotation. Quote roundups have no image.
 
