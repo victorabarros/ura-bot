@@ -86,6 +86,8 @@ Wraps Finnhub. Provides:
 
 Wraps Replicate. Provides:
 - `generateComment(prompt: string)` — returns a short text in the bot voice
+- `generateCompletion(systemPrompt, prompt, temperature, maxTokens)` — short
+  instruction-following completion; the caller owns both prompts
 - `generateImage(prompt: string)` — returns an image URL; the caller owns the
   prompt. Image calls send only fields the image model accepts.
 

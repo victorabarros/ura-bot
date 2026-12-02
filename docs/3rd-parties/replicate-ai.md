@@ -104,14 +104,19 @@ The published input schema accepts `prompt`, `image_input`, `aspect_ratio`,
 `resolution` is omitted so the model stays on `1K`. `BASE_PERSONA` is for text
 commentary only and is not an image input.
 
-News prompts rotate a bright style, a saturated palette, and one uranium
-motif (see [DOMAIN.md](../DOMAIN.md#message-format--news-post)). The motif is
-a mandatory focal subject so the picture reads as uranium or nuclear energy.
-They ask for daylight, a thumbnail-readable subject, and a bright picture even
-when the story is negative. The no-text rule, the ban on dark looks, and the
-ban on unrelated scenery (balloons, generic landscapes, travel scenes) are
-sentences inside `prompt`. Holiday prompts stay a separate festive line and
-do not use that rotation.
+News images are prompted only after a short Llama completion classifies the
+article as `dark`, `bright`, or `colorful`
+(see [DOMAIN.md](../DOMAIN.md#message-format--news-post)). That call is
+`generateCompletion`: the caller supplies the system prompt and the user
+prompt (headline and summary as JSON), with no broadcast persona and no
+random angle. Temperature is 0.1 and the token cap is 16. An unusable reply
+or a provider error falls back to `colorful`, and the news post continues.
+The image prompt then states that mood's lighting and palette, one rotated
+artistic style, and one mandatory uranium motif. It does not force every
+picture to be bright, and it does not forbid dark imagery. The no-text rule
+and the ban on unrelated scenery (balloons, generic landscapes, travel
+scenes) and mushroom clouds are sentences inside `prompt`. Holiday prompts
+stay a separate festive line and do not use mood classification.
 
 ## Requirements for the rewrite
 

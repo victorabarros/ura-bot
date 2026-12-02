@@ -77,6 +77,37 @@ export const generateComment = async (prompt: string): Promise<string> => {
   return raw
 }
 
+/**
+ * Runs a short instruction-following completion on the text model.
+ * Caller owns both prompts; no persona or random angle is injected.
+ *
+ * @see https://replicate.com/docs
+ * @see docs/3rd-parties/replicate-ai.md
+ */
+export const generateCompletion = async (
+  systemPrompt: string,
+  prompt: string,
+  temperature: number,
+  maxTokens: number,
+): Promise<string> => {
+  const input = MODEL.startsWith("openai/")
+    ? {
+      system_prompt: systemPrompt,
+      prompt,
+      temperature,
+      max_completion_tokens: maxTokens,
+    }
+    : {
+      system_prompt: systemPrompt,
+      prompt,
+      temperature,
+      max_tokens: maxTokens,
+    }
+
+  const output = await replicate.run(MODEL as `${string}/${string}`, { input })
+  return (Array.isArray(output) ? output.join("") : String(output ?? "")).trim()
+}
+
 /** Replies intentionally do not share the broadcast persona or random angles. */
 const REPLY_SELECTION_PROMPT = `Decide whether this X mention deserves a reply from a uranium/nuclear-energy bot.
 Return exactly REPLY or SKIP. Default to SKIP when uncertain.

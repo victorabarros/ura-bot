@@ -43,8 +43,8 @@ have real deterministic IDs; extract and return the actual event ID.
 `google/nano-banana-2` accepts `prompt`, `image_input`, `aspect_ratio`,
 `resolution`, `google_search`, `image_search`, and `output_format`. It does
 not accept `temperature`, `system_prompt`, or `negative_prompt`. Do not send
-the Llama persona or sampling knobs from `generateImage`. Put brightness and
-the no-text rule in the prompt string. Leave `resolution` at the model default
+the Llama persona or sampling knobs from `generateImage`. Put the chosen visual
+mood and the no-text rule in the prompt string. Leave `resolution` at the model default
 (`1K`) unless a cost change is explicit.
 
 ### Split or hardcoded app version
